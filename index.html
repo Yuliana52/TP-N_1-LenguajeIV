@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Cargar imagen</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {font-family: Verdana, sans-serif; background:#e9ecef; display:flex; justify-content:center; align-items:center; min-height:100vh; margin:0;}
+    .box {background:#fff; border-radius:10px; padding:25px; text-align:center; width:min(420px, 92vw); box-shadow:0 3px 6px rgba(0,0,0,.1);}
+    h1 {font-size:1.25rem; margin:0 0 12px}
+    #zona {border:2px dashed #555; border-radius:8px; padding:35px 15px; color:#444; margin-bottom:12px; transition:background .3s, border-color .3s}
+    #zona.activa {background:#def; border-color:#07c}
+    #selector {margin:8px 0}
+    img {max-width:100%; margin-top:12px; border-radius:6px; border:1px solid #ddd}
+    #mensaje {color:crimson; font-weight:bold; margin-top:8px; min-height:1.2em}
+    #borrar {margin-top:10px; background:#ff5252; color:#fff; border:none; padding:7px 14px; border-radius:5px; cursor:pointer; display:none}
+    #borrar:hover {background:#e53935}
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Cargar y ver imagen</h1>
+    <div id="zona">Arrastrá una imagen acá o elegila</div>
+    <input type="file" id="selector" accept="image/*">
+    <p id="mensaje"></p>
+    <img id="vista" alt="Vista previa" hidden>
+    <button id="borrar">Quitar</button>
+  </div>
+
+  <script>
+    const zona = document.getElementById("zona");
+    const selector = document.getElementById("selector");
+    const vista = document.getElementById("vista");
+    const msg = document.getElementById("mensaje");
+    const borrar = document.getElementById("borrar");
+
+    function mostrarArchivo(archivo) {
+      msg.textContent = "";
+      if (!archivo || !archivo.type || !archivo.type.startsWith("image/")) {
+        msg.textContent = "Seleccioná solo imágenes.";
+        return;
+      }
+      const lector = new FileReader();
+      lector.onload = (e) => {
+        vista.src = e.target.result;
+        vista.hidden = false;
+        borrar.style.display = "inline-block";
+      };
+      lector.readAsDataURL(archivo);
+    }
+
+    selector.addEventListener("change", () => {
+      if (selector.files && selector.files.length) mostrarArchivo(selector.files[0]);
+    });
+
+    zona.addEventListener("dragover", (e) => { e.preventDefault(); zona.classList.add("activa"); });
+    zona.addEventListener("dragleave", () => zona.classList.remove("activa"));
+    zona.addEventListener("drop", (e) => {
+      e.preventDefault();
+      zona.classList.remove("activa");
+      if (e.dataTransfer.files && e.dataTransfer.files.length) mostrarArchivo(e.dataTransfer.files[0]);
+    });
+
+    borrar.addEventListener("click", () => {
+      vista.src = "";
+      vista.hidden = true;
+      selector.value = "";
+      borrar.style.display = "none";
+      msg.textContent = "";
+    });
+  </script>
+</body>
+</html>
